@@ -826,14 +826,14 @@ def test_tracked_answers_match_stats_and_leave_scheduling_unchanged(col) -> None
     stats.freeze(now=1_065.0)
     summary = format_summary_text(stats)
     assert "Time spent: 1:05" in summary
-    assert "Cards seen: 6" in summary
-    assert "Answered: 6" in summary
-    assert "Solid (Good or Easy): 3" in summary
-    assert "Struggle (Again or Hard): 3" in summary
-    assert "Success rate: 50% (solid / answered)" in summary
+    assert "Unique cards: 6" in summary
+    assert "Answers: 6" in summary
+    assert "Solid: 3" in summary
+    assert "Struggle: 3" in summary
+    assert "Success rate: 50%" in summary
     assert "Struggle cards: 3" in summary
     assert format_running_stats(stats, now=9_999) == (
-        "Free Review: Answered 6 · Solid 3 · Struggle 3 · 1:05"
+        "Free Review: Answers 6 · Solid 3 · Struggle 3 · 1:05"
     )
 
     payload = json.loads(open(snapshot_path(col), encoding="utf-8").read())
@@ -1032,7 +1032,7 @@ def test_undo_and_redo_roll_struggle_stats_without_rescheduling(col) -> None:
     assert stats.struggle == 2
     assert stats.struggle_card_ids == {struggle.id}
     assert format_running_stats(stats, now=1_030.0) == (
-        "Free Review: Answered 3 · Solid 1 · Struggle 2 · 0:30"
+        "Free Review: Answers 3 · Solid 1 · Struggle 2 · 0:30"
     )
     for cid in ids:
         _schedule_identity(col, cid, before[cid])
@@ -1093,7 +1093,7 @@ def test_undo_and_redo_roll_struggle_stats_without_rescheduling(col) -> None:
     assert stats.answered == 2
     assert stats.struggle == 1
     assert format_running_stats(stats, now=1_030.0) == (
-        "Free Review: Answered 2 · Solid 1 · Struggle 1 · 0:30"
+        "Free Review: Answers 2 · Solid 1 · Struggle 1 · 0:30"
     )
     assert _redo_tracked(col, stats) is True
     assert stats.answered == 3

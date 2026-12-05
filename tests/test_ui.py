@@ -199,13 +199,13 @@ def test_running_stats_tick_text_moves_the_clock_only() -> None:
         ui.running_stats_tick_text(
             stats, now=100, reviewing=True, in_tracked_deck=True
         )
-        == "Free Review: Answered 1 · Solid 0 · Struggle 1 · 0:00"
+        == "Free Review: Answers 1 · Solid 0 · Struggle 1 · 0:00"
     )
     assert (
         ui.running_stats_tick_text(
             stats, now=161, reviewing=True, in_tracked_deck=True
         )
-        == "Free Review: Answered 1 · Solid 0 · Struggle 1 · 1:01"
+        == "Free Review: Answers 1 · Solid 0 · Struggle 1 · 1:01"
     )
     assert stats.answered == 1
     assert stats.solid == 0
@@ -235,7 +235,7 @@ def test_running_stats_tick_text_moves_the_clock_only() -> None:
         ui.running_stats_tick_text(
             stats, now=999, reviewing=True, in_tracked_deck=True
         )
-        == "Free Review: Answered 1 · Solid 0 · Struggle 1 · 0:30"
+        == "Free Review: Answers 1 · Solid 0 · Struggle 1 · 0:30"
     )
 
 
@@ -250,9 +250,9 @@ def test_elapsed_timer_starts_once_while_chrome_is_shown_and_stops_when_hidden()
         assert timer.interval == ui.ELAPSED_TICK_MS == 1000
         assert timer.timeout.callbacks == [ui._on_elapsed_tick]
 
-        ui._show_stats_label("Free Review: Answered 0 · Solid 0 · Struggle 0 · 0:00")
+        ui._show_stats_label("Free Review: Answers 0 · Solid 0 · Struggle 0 · 0:00")
         # A later card show refreshes counts but must not restart the interval.
-        ui._show_stats_label("Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:04")
+        ui._show_stats_label("Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:04")
         assert timer.starts == 1
         assert timer.active
         assert label.visible
@@ -267,7 +267,7 @@ def test_elapsed_timer_starts_once_while_chrome_is_shown_and_stops_when_hidden()
         ui._hide_stats_label()
         assert timer.stops == 1
 
-        ui._show_stats_label("Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:05")
+        ui._show_stats_label("Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:05")
         assert timer.starts == 2
         assert timer.active
     finally:
@@ -291,9 +291,9 @@ def test_elapsed_tick_rewrites_the_clock_and_stops_when_the_session_ends() -> No
         ui._stats_label = label
 
         text = ui._apply_elapsed_tick(reviewing=True, in_tracked_deck=True, now=1)
-        assert text == "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:01"
+        assert text == "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:01"
         text = ui._apply_elapsed_tick(reviewing=True, in_tracked_deck=True, now=2)
-        assert text == "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:02"
+        assert text == "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:02"
         assert label.text == text
         assert stats.answered == 1
         assert stats.solid == 1
@@ -497,18 +497,18 @@ def test_running_line_follows_undo_and_redo() -> None:
         ui._stats_label = label
 
         shown = ui._apply_elapsed_tick(reviewing=True, in_tracked_deck=True, now=104)
-        assert shown == "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:04"
+        assert shown == "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:04"
         assert label.text == shown
 
         assert undo_review_answer(stats, undone_step=7, redo_step=8) is True
         shown = ui._apply_elapsed_tick(reviewing=True, in_tracked_deck=True, now=110)
-        assert shown == "Free Review: Answered 0 · Solid 0 · Struggle 0 · 0:10"
+        assert shown == "Free Review: Answers 0 · Solid 0 · Struggle 0 · 0:10"
         assert label.text == shown
         assert timer.active
 
         assert redo_review_answer(stats, redone_step=8, undo_step=9) is True
         shown = ui._apply_elapsed_tick(reviewing=True, in_tracked_deck=True, now=111)
-        assert shown == "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:11"
+        assert shown == "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:11"
         assert label.text == shown
     finally:
         _restore_chrome(saved)

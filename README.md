@@ -37,26 +37,28 @@ Turn on **Track struggle and session stats** in the Free Review dialog when you 
 
 While the session is open, a line between the card and the answer buttons shows:
 
-`Free Review: Answered 4 · Solid 3 · Struggle 1 · 1:05`
+`Free Review: Answers 4 · Solid 3 · Struggle 1 · 1:05`
 
-- **Answered** counts every Again, Hard, Good, and Easy press. One card can add more than one.
+- **Answers** counts every Again, Hard, Good, and Easy press. One card can add more than one.
 - **Solid** is Good or Easy.
 - **Struggle** is Again or Hard.
 - The clock is time since this session started. While the running line is visible it advances about once a second. Showing or answering a card still refreshes the answered, solid, and struggle counts right away. The clock stops when you leave the reviewer, when the summary opens, and when quit or sync clears the session. The summary uses the time until you leave the reviewer. A struggle-card revisit uses the same running line, so its clock ticks the same way.
 
-**Cards seen** (in the summary) is the number of distinct cards shown or answered.
+**Unique cards** is the number of distinct cards shown or answered. Each card counts once, however many times it comes back.
+
+**Answers** can be higher than **Unique cards**. A card you answer Again or Hard returns later in the same session and is answered again, and each answer counts. So Solid + Struggle always equals Answers, but Unique cards is smaller by the repeat answers. For example, 631 unique cards with 649 answers is 625 solid + 24 struggle, so 18 of the answers were cards that came back.
 
 **Struggle cards** follow one rule: the first Again or Hard puts that card on the list for the rest of the session, including the summary. A later Good or Easy does not take it off. The list is the cards you had to come back to, not whichever button you pressed last.
 
-The totals stay in memory for that run. They are not written into the restore file, and they do not change cleanup or scheduling. Undo during the session puts the card back and takes that answer out of the tally: answered, solid, struggle, and the struggle set. Cards seen stays once a card has been shown or answered. Redo puts the same answer back. Several Undos peel answers off in reverse order, and Redos put them back in that order. The clock does not rewind. The summary counts the answers that are still standing when you leave.
+The totals stay in memory for that run. They are not written into the restore file, and they do not change cleanup or scheduling. Undo during the session puts the card back and takes that answer out of the tally: answers, solid, struggle, and the struggle set. Unique cards stays once a card has been shown or answered. Redo puts the same answer back. Several Undos peel answers off in reverse order, and Redos put them back in that order. The clock does not rewind. The summary counts the answers that are still standing when you leave.
 
 When you leave the reviewer, a **Free Review summary** dialog shows:
 
 - time spent
-- cards seen
-- answered, solid, and struggle
-- success rate, which is solid answers ÷ answered (`n/a` when you did not answer)
-- how many struggle cards, and the rule above
+- unique cards
+- answers, solid, and struggle
+- success rate, which is solid answers ÷ answers (`n/a` when you did not answer)
+- how many struggle cards
 
 **Close** dismisses it. If any card was struggled, two more buttons are there:
 
@@ -134,13 +136,13 @@ The suite builds a temporary collection and does not touch a real profile. It ch
 
 - Seen cards in a parent deck, subdeck, and grandchild are gathered; new, suspended, buried, and other-deck cards are not.
 - All seen cards include interval ≥ 21. Omit mature (`-prop:ivl>=21`) keeps learning and young cards (interval 20 and interval 0) and leaves mature cards out. Answers plus cleanup still do not change scheduling fields. A deck of only mature cards shows the empty message and creates no deck. Cancelling the dialog creates nothing. The struggle-tracking checkbox is independent of All seen / Omit mature, and cancel does not change the saved checkbox.
-- Good and Easy count as solid. Again and Hard count as struggle. A card that gets Again or Hard stays in the struggle set after a later Good or Easy. Summary totals match that sequence. The running line is `Free Review: Answered N · Solid N · Struggle N · M:SS`. While that line is up, a one-second timer rewrites the clock and stops when the line is hidden or the label is gone. The tick does not record answers.
+- Good and Easy count as solid. Again and Hard count as struggle. A card that gets Again or Hard stays in the struggle set after a later Good or Easy. Summary totals match that sequence. The running line is `Free Review: Answers N · Solid N · Struggle N · M:SS`. While that line is up, a one-second timer rewrites the clock and stops when the line is hidden or the label is gone. The tick does not record answers.
 - A tracked session plus cleanup, and a follow-up struggle-card session plus cleanup, leave scheduling fields unchanged. While the struggle deck is open, `odid` is the home deck and `reschedule` is false. The restore file has no struggle store. The browser search is `cid:…`.
 - Tracking off does not create struggle totals and does not require a summary. An empty struggle-id list creates no deck. Suspended and new cards are left out of the struggle deck and still match the browser `cid:` search. Undo after a struggle session does not bring the practice deck back.
 - The filtered deck is created with `reschedule` false, and the current scheduling state is preview, not a rescheduling filter.
 - Again, Hard, Good, and Easy, including Again left in progress, leave due, interval, ease, reps, lapses, type, queue, odue, odid, deck id, FSRS stability/difficulty, decay, and the next intervals from `get_scheduling_states` unchanged. A due of 0 stays 0.
 - Suspend, bury, a browser deck move, and Set Due Date done during the session are still there after cleanup.
-- Undo after an answer rolls answered, solid, struggle, and the struggle set back to the pre-answer tally. Cards seen stays. Redo puts that answer back. Several undos and redos follow stack order, including a card that stays on the struggle list after a later Good. The running line shows the rolled-back counts, and its clock does not rewind. Scheduling fields stay unchanged. A new answer discards grades waiting to be redone.
+- Undo after an answer rolls answers, solid, struggle, and the struggle set back to the pre-answer tally. Unique cards stays. Redo puts that answer back. Several undos and redos follow stack order, including a card that stays on the struggle list after a later Good. The running line shows the rolled-back counts, and its clock does not rewind. Scheduling fields stay unchanged. A new answer discards grades waiting to be redone.
 - Undo after a normal session end does not resurrect the practice deck or put a timestamp back in `due`. The same holds after a session whose answers were undone and redone.
 - A filtered deck that merely matches the Free Review name and search is not deleted.
 - A corrupt restore file is left in place and produces a warning, instead of dropping the saved card states.

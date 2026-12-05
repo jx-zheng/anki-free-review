@@ -297,7 +297,7 @@ def format_running_stats(stats: SessionStats, *, now: float) -> str:
 
     elapsed = format_elapsed(stats.elapsed_seconds(now=now))
     return (
-        f"Free Review: Answered {stats.answered} · "
+        f"Free Review: Answers {stats.answered} · "
         f"Solid {stats.solid} · Struggle {stats.struggle} · {elapsed}"
     )
 
@@ -310,14 +310,12 @@ def format_summary_text(stats: SessionStats, *, ended_at: float | None = None) -
     rate = format_success_rate(stats.solid, stats.answered)
     lines = [
         f"Time spent: {format_elapsed(ended_at - stats.started_at)}",
-        f"Cards seen: {len(stats.seen_card_ids)}",
-        f"Answered: {stats.answered}",
-        f"Solid (Good or Easy): {stats.solid}",
-        f"Struggle (Again or Hard): {stats.struggle}",
-        f"Success rate: {rate} (solid / answered)",
+        f"Unique cards: {len(stats.seen_card_ids)}",
+        f"Answers: {stats.answered}",
+        f"Solid: {stats.solid}",
+        f"Struggle: {stats.struggle}",
+        f"Success rate: {rate}",
         f"Struggle cards: {len(stats.struggle_card_ids)}",
-        "",
-        STRUGGLE_SET_RULE,
     ]
     return "\n".join(lines)
 

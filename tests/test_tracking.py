@@ -6,13 +6,11 @@ import json
 from pathlib import Path
 
 from anki_free_review.tracking import (
-    ANSWERED_NOTE,
     EASE_AGAIN,
     EASE_GOOD,
     SUMMARY_BROWSER,
     SUMMARY_CLOSE,
     SUMMARY_REVIEW,
-    STRUGGLE_SET_RULE,
     accept_review_answer,
     begin_session_tracking,
     classify_ease,
@@ -102,24 +100,23 @@ def test_summary_matches_a_simulated_answer_sequence() -> None:
     assert format_success_rate(4, 7) == "57.1%"
     assert format_summary_text(stats) == (
         "Time spent: 1:00\n"
-        "Cards seen: 1 (each card counted once)\n"
-        "Answered: 2 (every Again, Hard, Good or Easy press)\n"
-        "Solid (Good or Easy): 1\n"
-        "Struggle (Again or Hard): 1\n"
-        "Success rate: 50% (solid / answered)\n"
-        "Struggle cards: 1 (each card counted once)\n"
-        "\n" + ANSWERED_NOTE + "\n" + STRUGGLE_SET_RULE
+        "Unique cards: 1\n"
+        "Answers: 2\n"
+        "Solid: 1\n"
+        "Struggle: 1\n"
+        "Success rate: 50%\n"
+        "Struggle cards: 1"
     )
     # The clock is frozen when the session ends, so a later read does not move.
     assert format_running_stats(stats, now=999) == (
-        "Free Review: Answered 2 · Solid 1 · Struggle 1 · 1:00"
+        "Free Review: Answers 2 · Solid 1 · Struggle 1 · 1:00"
     )
     fresh = begin_session_tracking(True, now=0)
     assert fresh is not None
     assert format_running_stats(fresh, now=0) == (
-        "Free Review: Answered 0 · Solid 0 · Struggle 0 · 0:00"
+        "Free Review: Answers 0 · Solid 0 · Struggle 0 · 0:00"
     )
-    assert "Success rate: n/a (solid / answered)" in format_summary_text(fresh)
+    assert "Success rate: n/a" in format_summary_text(fresh)
 
 
 def test_summary_actions_and_browser_search() -> None:
@@ -193,7 +190,7 @@ def test_undo_then_redo_restores_one_answer() -> None:
     after = _tally(stats)
     assert after == (1, 1, 0, {4}, set())
     assert format_running_stats(stats, now=80) == (
-        "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:30"
+        "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:30"
     )
 
     # Not this grade: an edit, a bury, or the deck build.
@@ -204,14 +201,14 @@ def test_undo_then_redo_restores_one_answer() -> None:
     # Counts and the struggle set match the pre-answer tally. The card stays seen.
     assert _tally(stats) == (0, 0, 0, {4}, set())
     assert format_running_stats(stats, now=80) == (
-        "Free Review: Answered 0 · Solid 0 · Struggle 0 · 0:30"
+        "Free Review: Answers 0 · Solid 0 · Struggle 0 · 0:30"
     )
     assert undo_review_answer(stats, undone_step=10, redo_step=12) is False
 
     assert redo_review_answer(stats, redone_step=11, undo_step=13) is True
     assert _tally(stats) == after
     assert format_running_stats(stats, now=95) == (
-        "Free Review: Answered 1 · Solid 1 · Struggle 0 · 0:45"
+        "Free Review: Answers 1 · Solid 1 · Struggle 0 · 0:45"
     )
     # The grade now lives on the step redo just created, not the original 10.
     assert undo_review_answer(stats, undone_step=10, redo_step=14) is False
@@ -275,7 +272,7 @@ def test_undo_and_redo_peel_answers_in_stack_order() -> None:
     assert redo_review_answer(stats, redone_step=10, undo_step=23) is True
     assert _tally(stats) == (4, 2, 2, {1, 2}, {2})
     assert format_running_stats(stats, now=61) == (
-        "Free Review: Answered 4 · Solid 2 · Struggle 2 · 1:01"
+        "Free Review: Answers 4 · Solid 2 · Struggle 2 · 1:01"
     )
 
 
@@ -368,10 +365,10 @@ def test_a_grade_without_an_undo_step_does_not_block_earlier_undo() -> None:
 
 
 def test_answered_can_exceed_cards_seen_when_missed_cards_come_back() -> None:
-    """Answered counts presses, Cards seen counts cards (a real session shape).
+    """Answers counts presses, Unique cards counts cards (a real session shape).
 
     24 Again presses, 18 of those cards answered again with Good after they
-    came back, and 607 cards answered once with Good: 631 cards seen, 649
+    came back, and 607 cards answered once with Good: 631 unique cards, 649
     answers, 625 solid, 24 struggle, 96.3% success.
     """
 
@@ -394,9 +391,9 @@ def test_answered_can_exceed_cards_seen_when_missed_cards_come_back() -> None:
     assert stats.solid + stats.struggle == stats.answered
     assert len(stats.struggle_card_ids) == 24
     summary = format_summary_text(stats)
-    assert "Cards seen: 631 (each card counted once)" in summary
-    assert "Answered: 649 (every Again, Hard, Good or Easy press)" in summary
-    assert "Solid (Good or Easy): 625" in summary
-    assert "Struggle (Again or Hard): 24" in summary
-    assert "Success rate: 96.3% (solid / answered)" in summary
-    assert ANSWERED_NOTE in summary
+    assert "Unique cards: 631" in summary
+    assert "Answers: 649" in summary
+    assert "Solid: 625" in summary
+    assert "Struggle: 24" in summary
+    assert "Success rate: 96.3%" in summary
+    assert "(" not in summary

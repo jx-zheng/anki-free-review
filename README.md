@@ -44,7 +44,9 @@ While the session is open, a line between the card and the answer buttons shows:
 - **Struggle** is Again or Hard.
 - The clock is time since this session started. While the running line is visible it advances about once a second. Showing or answering a card still refreshes the answered, solid, and struggle counts right away. The clock stops when you leave the reviewer, when the summary opens, and when quit or sync clears the session. The summary uses the time until you leave the reviewer. A struggle-card revisit uses the same running line, so its clock ticks the same way.
 
-**Cards seen** (in the summary) is the number of distinct cards shown or answered.
+**Cards seen** (in the summary) is the number of distinct cards shown or answered. Each card counts once, however many times it comes back.
+
+**Answered** can be higher than **Cards seen**. A card you answer Again or Hard returns later in the same session and is answered again, and each answer counts. So Solid + Struggle always equals Answered, but Cards seen is smaller by the repeat answers. For example, 631 cards seen with 649 answered is 625 solid + 24 struggle, so 18 of the answers were cards that came back. The summary says this under the totals.
 
 **Struggle cards** follow one rule: the first Again or Hard puts that card on the list for the rest of the session, including the summary. A later Good or Easy does not take it off. The list is the cards you had to come back to, not whichever button you pressed last.
 

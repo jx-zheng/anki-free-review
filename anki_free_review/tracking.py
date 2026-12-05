@@ -36,6 +36,11 @@ SUMMARY_REVIEW = "review"
 SUMMARY_BROWSER = "browser"
 SUMMARY_CLOSE = "close"
 
+ANSWERED_NOTE = (
+    "Solid + Struggle = Answered. A card you miss comes back and is answered "
+    "again, so Answered can be higher than Cards seen."
+)
+
 STRUGGLE_SET_RULE = (
     "A card stays on the struggle list after Again or Hard, "
     "even if a later answer is Good or Easy."
@@ -310,13 +315,14 @@ def format_summary_text(stats: SessionStats, *, ended_at: float | None = None) -
     rate = format_success_rate(stats.solid, stats.answered)
     lines = [
         f"Time spent: {format_elapsed(ended_at - stats.started_at)}",
-        f"Cards seen: {len(stats.seen_card_ids)}",
-        f"Answered: {stats.answered}",
+        f"Cards seen: {len(stats.seen_card_ids)} (each card counted once)",
+        f"Answered: {stats.answered} (every Again, Hard, Good or Easy press)",
         f"Solid (Good or Easy): {stats.solid}",
         f"Struggle (Again or Hard): {stats.struggle}",
         f"Success rate: {rate} (solid / answered)",
-        f"Struggle cards: {len(stats.struggle_card_ids)}",
+        f"Struggle cards: {len(stats.struggle_card_ids)} (each card counted once)",
         "",
+        ANSWERED_NOTE,
         STRUGGLE_SET_RULE,
     ]
     return "\n".join(lines)

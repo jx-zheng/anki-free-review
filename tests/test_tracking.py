@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 
 from anki_free_review.tracking import (
+    ANSWERED_NOTE,
+    EASE_AGAIN,
+    EASE_GOOD,
     SUMMARY_BROWSER,
     SUMMARY_CLOSE,
     SUMMARY_REVIEW,
@@ -99,13 +102,13 @@ def test_summary_matches_a_simulated_answer_sequence() -> None:
     assert format_success_rate(4, 7) == "57.1%"
     assert format_summary_text(stats) == (
         "Time spent: 1:00\n"
-        "Cards seen: 1\n"
-        "Answered: 2\n"
+        "Cards seen: 1 (each card counted once)\n"
+        "Answered: 2 (every Again, Hard, Good or Easy press)\n"
         "Solid (Good or Easy): 1\n"
         "Struggle (Again or Hard): 1\n"
         "Success rate: 50% (solid / answered)\n"
-        "Struggle cards: 1\n"
-        "\n" + STRUGGLE_SET_RULE
+        "Struggle cards: 1 (each card counted once)\n"
+        "\n" + ANSWERED_NOTE + "\n" + STRUGGLE_SET_RULE
     )
     # The clock is frozen when the session ends, so a later read does not move.
     assert format_running_stats(stats, now=999) == (
@@ -362,3 +365,38 @@ def test_a_grade_without_an_undo_step_does_not_block_earlier_undo() -> None:
     assert redo_review_answer(stats, redone_step=9, undo_step=10) is True
     assert stats.struggle_card_ids == {1}
     assert stats.answered == 2
+
+
+def test_answered_can_exceed_cards_seen_when_missed_cards_come_back() -> None:
+    """Answered counts presses, Cards seen counts cards (a real session shape).
+
+    24 Again presses, 18 of those cards answered again with Good after they
+    came back, and 607 cards answered once with Good: 631 cards seen, 649
+    answers, 625 solid, 24 struggle, 96.3% success.
+    """
+
+    stats = begin_session_tracking(True, now=0)
+    assert stats is not None
+    for card_id in range(24):
+        stats.note_seen(card_id)
+        assert stats.record_answer(card_id, EASE_AGAIN) == "struggle"
+    for card_id in range(24, 631):
+        stats.note_seen(card_id)
+        assert stats.record_answer(card_id, EASE_GOOD) == "solid"
+    for card_id in range(18):
+        stats.note_seen(card_id)
+        assert stats.record_answer(card_id, EASE_GOOD) == "solid"
+
+    assert len(stats.seen_card_ids) == 631
+    assert stats.answered == 649
+    assert stats.solid == 625
+    assert stats.struggle == 24
+    assert stats.solid + stats.struggle == stats.answered
+    assert len(stats.struggle_card_ids) == 24
+    summary = format_summary_text(stats)
+    assert "Cards seen: 631 (each card counted once)" in summary
+    assert "Answered: 649 (every Again, Hard, Good or Easy press)" in summary
+    assert "Solid (Good or Easy): 625" in summary
+    assert "Struggle (Again or Hard): 24" in summary
+    assert "Success rate: 96.3% (solid / answered)" in summary
+    assert ANSWERED_NOTE in summary
